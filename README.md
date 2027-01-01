@@ -28,13 +28,6 @@ No gradient training, no adapters, no activation steering, and nothing extra at 
 
 - **[2027.01]** Code for Qwen3.5-0.8B is released.
 
-## Video
-
-<div align="center">
-<a href="assets/LoWSP_video.mp4"><img src="assets/video_thumbnail.jpg" width="70%" alt="Watch the three-minute LoWSP overview video"></a>
-<br><sub>Three-minute overview with synthetic narration. Click to watch.</sub>
-</div>
-
 ## Method
 
 1. **Find the signal.** A PCA-64 probe reads the hidden state before the model answers and separates a false "yes" from a correct "yes".
