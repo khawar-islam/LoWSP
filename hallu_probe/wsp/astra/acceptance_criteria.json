@@ -1,0 +1,32 @@
+{
+ "rules": {
+  "min_fa_reduction": 0.1,
+  "max_yes_recall_drop": 0.1,
+  "max_invalid_rate": 0.02,
+  "max_pred_no_rate": 0.6,
+  "min_balanced_accuracy_gain": 0.05,
+  "min_correct_preservation": 0.85
+ },
+ "baseline_dev": {
+  "false_affirmation_rate": 0.5625,
+  "omission_rate": 0.1875,
+  "yes_recall": 0.8125,
+  "true_no_rate": 0.4375,
+  "balanced_accuracy": 0.625,
+  "accuracy": 0.625,
+  "invalid_rate": 0.0,
+  "pred_no_rate": 0.3125,
+  "pred_yes_rate": 0.6875,
+  "correct_preservation": 1.0,
+  "fix_rate": 0.0,
+  "n": 96,
+  "n_gt_no": 48,
+  "n_gt_yes": 48,
+  "VidHalluc_false_affirmation_rate": 0.625,
+  "VidHalluc_yes_recall": 0.75,
+  "VideoHallucer_false_affirmation_rate": 0.5,
+  "VideoHallucer_yes_recall": 0.875
+ },
+ "frozen_before_any_astra_run": true,
+ "note": "pred_no_rate cap + yes_recall floor + balanced-accuracy gain together reject patches that merely add a No bias"
+}

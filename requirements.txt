@@ -1,0 +1,16 @@
+numpy
+pandas
+pyyaml
+scikit-learn
+scipy
+torch
+transformers
+pillow
+requests
+matplotlib
+safetensors
+av
+decord
+opencv-python
+tqdm
+accelerate

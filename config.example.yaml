@@ -1,0 +1,37 @@
+# Copy this file to config.yaml and edit the paths before running.
+
+# Local checkpoint directory. Keep model weights on an ext4 filesystem.
+# NTFS volumes cannot memory-map safetensors files.
+model_path: /path/to/Qwen3.5-0.8B
+revision: ""
+
+# Hallucination datasets. Expected folders:
+#   EventHallusion, VideoHallucer, VidHal, VidHalluc, ELV-Halluc
+lmu_data: LMUData
+
+# Runtime outputs are written here. This directory is created automatically.
+work_dir: work
+
+# Programmer key. Alternatively export OPENAI_API_KEY.
+# File format: gpt = "YOUR_KEY"
+api_key_file: llm_key.txt
+
+programmer_model: gpt-6.3-astra
+# Set true only when you intend to spend API credit on a programming run.
+approve_spend: false
+cost_cap_usd: 6.0
+
+# One worker is the safe default on a single GPU.
+shards: 1
+gpu: "0"
+
+seed: 0
+n_frames: 32
+max_new_tokens: 32
+max_new_tokens_tsh: 128
+max_new_tokens_sth: 128
+attn_implementation: sdpa
+ach_target_questions: 3000
+include_tsh: true
+include_sth: false
+enable_thinking: false
