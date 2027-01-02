@@ -1,0 +1,5 @@
+# Search engines read robots.txt only at the root of a host. This copy matters only if the site gets its own domain.
+User-agent: *
+Allow: /
+
+Sitemap: https://khawar-islam.github.io/LoWSP/sitemap.xml

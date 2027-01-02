@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoWSP: Localized Weight-Space Programming for Video LLMs</title>
+<meta name="description" content="LoWSP is localized weight-space programming. A PCA probe finds where a video LLM encodes hallucination, and an LLM edits only those weights, without gradients.">
+<meta name="author" content="Khawar Islam, Aryan Yazdan Parast, Soyoun Won, Naveed Akhtar">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#363636">
+<link rel="canonical" href="https://khawar-islam.github.io/LoWSP/">
+
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LoWSP">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="LoWSP: Localized Weight-Space Programming for Mitigating Hallucination in Video LLMs">
+<meta property="og:description" content="LoWSP is localized weight-space programming. A PCA probe finds where a video LLM encodes hallucination, and an LLM edits only those weights, without gradients.">
+<meta property="og:url" content="https://khawar-islam.github.io/LoWSP/">
+<meta property="og:image" content="https://khawar-islam.github.io/LoWSP/assets/img/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Localized weight-space programming: PCA and a linear probe locate the weights, an LLM programmer edits them and every edit is tested on a development set">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:modified_time" content="2027-01-02">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LoWSP: Localized Weight-Space Programming for Video LLMs">
+<meta name="twitter:description" content="LoWSP is localized weight-space programming. A PCA probe finds where a video LLM encodes hallucination, and an LLM edits only those weights, without gradients.">
+<meta name="twitter:image" content="https://khawar-islam.github.io/LoWSP/assets/img/og-card.png">
+
+<!-- Google Scholar (Highwire Press). Add citation_pdf_url once the PDF is public. It has to sit in the same folder as this page. -->
+<meta name="citation_title" content="LoWSP: Localized Weight-Space Programming for Mitigating Hallucination in Video Large Language Models">
+<meta name="citation_author" content="Islam, Khawar">
+<meta name="citation_author" content="Yazdan Parast, Aryan">
+<meta name="citation_author" content="Won, Soyoun">
+<meta name="citation_author" content="Akhtar, Naveed">
+<meta name="citation_publication_date" content="2026/12/28">
+<meta name="citation_abstract_html_url" content="https://khawar-islam.github.io/LoWSP/">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="weight-space programming; localized weight-space programming; hallucination; video large language models; model editing">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23363636'/%3E%3Crect x='6' y='6' width='9' height='9' rx='2' fill='%23aecbfa'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2' fill='%233273dc'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=54">
+<script>document.documentElement.classList.add('js')</script>
+
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://khawar-islam.github.io/LoWSP/",
+   "url": "https://khawar-islam.github.io/LoWSP/",
+   "name": "LoWSP: Localized Weight-Space Programming for Video LLMs",
+   "description": "LoWSP is localized weight-space programming. A PCA probe finds where a video LLM encodes hallucination, and an LLM edits only those weights, without gradients.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-28",
+   "dateModified": "2027-01-02",
+   "primaryImageOfPage": {
+    "@id": "https://khawar-islam.github.io/LoWSP/#figure"
+   },
+   "mainEntity": {
+    "@id": "https://khawar-islam.github.io/LoWSP/#paper"
+   },
+   "hasPart": {
+    "@id": "https://khawar-islam.github.io/LoWSP/weight-space-programming/"
+   }
+  },
+  {
+   "@type": "ScholarlyArticle",
+   "@id": "https://khawar-islam.github.io/LoWSP/#paper",
+   "headline": "LoWSP: Localized Weight-Space Programming for Mitigating Hallucination in Video LLMs",
+   "name": "LoWSP: Localized Weight-Space Programming for Mitigating Hallucination in Video Large Language Models",
+   "alternateName": [
+    "LoWSP",
+    "Localized Weight-Space Programming"
+   ],
+   "description": "LoWSP is localized weight-space programming. A PCA probe finds where a video LLM encodes hallucination, and an LLM edits only those weights, without gradients.",
+   "abstract": "Weight-space programming (WSP) has recently emerged as an alternative to gradient-based training, in which a reasoning language model reads the weights of a pretrained network and edits them directly. However, existing WSP searches over the entire network, and every candidate edit has to be evaluated through forward passes of the edited model, which makes WSP costly for large models with long inputs. In this paper, we introduce Localized Weight-Space Programming (LoWSP), which localizes the search of WSP to a small set of weight matrices before any forward pass of an edited model is spent. We study LoWSP on hallucination in video multimodal large language models (Video-MLLMs), a critical problem in which every forward pass processes a large number of visual tokens. Specifically, we use principal component analysis (PCA) and a linear probe to detect hallucination from the pre-generation hidden states, and find that hallucination-related information emerges in the middle-to-late decoder layers. The direction recovered by the probe then selects a small set of candidate weight matrices, and an LLM-based programmer edits only these matrices under a budget of at most five forward passes on the development set. In this way, LoWSP mitigates hallucination without relying on gradient-based training, and the weight-edited Video-MLLM requires no PCA, classifier or other module at inference time. Experiments on Qwen3.5-0.8B demonstrate that LoWSP improves the balanced accuracy from 63.6% to 71.2% on VideoHallucer and from 84.5% to 87.2% on VidHalluc by modifying at most four matrices, whereas unlocalized WSP reaches 67.9% and 84.4%. The advantage over unlocalized WSP also holds on SmolVLM2-500M, which builds on a different language model, with 60.9% versus 57.0% on VideoHallucer and 70.6% versus 68.2% on VidHalluc. On five video hallucination benchmarks, the PCA-guided detection improves the mean AUROC over the strongest output-confidence score from 63.6% to 74.4% on LLaVA-1.5-7B and from 60.4% to 77.5% on Qwen2.5-VL-32B with only 160 features.",
+   "url": "https://khawar-islam.github.io/LoWSP/",
+   "mainEntityOfPage": {
+    "@id": "https://khawar-islam.github.io/LoWSP/"
+   },
+   "image": [
+    "https://khawar-islam.github.io/LoWSP/assets/img/og-card.png",
+    "https://khawar-islam.github.io/LoWSP/assets/img/lowsp-localized-weight-space-programming.png"
+   ],
+   "datePublished": "2026-12-28",
+   "dateModified": "2027-01-02",
+   "inLanguage": "en",
+   "isAccessibleForFree": true,
+   "keywords": [
+    "weight-space programming",
+    "localized weight-space programming",
+    "LoWSP",
+    "hallucination detection",
+    "hallucination mitigation",
+    "video large language models",
+    "model editing",
+    "linear probing"
+   ],
+   "about": [
+    {
+     "@type": "DefinedTerm",
+     "name": "Weight-space programming",
+     "url": "https://khawar-islam.github.io/LoWSP/weight-space-programming/"
+    },
+    {
+     "@type": "Thing",
+     "name": "Hallucination (artificial intelligence)",
+     "sameAs": "https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)"
+    }
+   ],
+   "author": [
+    {
+     "@type": "Person",
+     "@id": "https://khawar-islam.github.io/#person",
+     "name": "Khawar Islam",
+     "url": "https://khawar-islam.github.io/",
+     "affiliation": {
+      "@id": "https://khawar-islam.github.io/LoWSP/#unimelb"
+     },
+     "sameAs": [
+      "https://scholar.google.com/citations?user=SFClxNEAAAAJ",
+      "https://github.com/khawar-islam",
+      "https://www.linkedin.com/in/khawar-islam/",
+      "https://dblp.org/pid/261/2710.html"
+     ]
+    },
+    {
+     "@type": "Person",
+     "name": "Aryan Yazdan Parast",
+     "affiliation": {
+      "@id": "https://khawar-islam.github.io/LoWSP/#unimelb"
+     }
+    },
+    {
+     "@type": "Person",
+     "name": "Soyoun Won",
+     "affiliation": {
+      "@id": "https://khawar-islam.github.io/LoWSP/#unimelb"
+     }
+    },
+    {
+     "@type": "Person",
+     "name": "Naveed Akhtar",
+     "affiliation": {
+      "@id": "https://khawar-islam.github.io/LoWSP/#unimelb"
+     },
+     "sameAs": [
+      "https://scholar.google.com/citations?user=xE_0DiwAAAAJ"
+     ]
+    }
+   ],
+   "publisher": {
+    "@id": "https://khawar-islam.github.io/LoWSP/#unimelb"
+   },
+   "sourceOrganization": {
+    "@id": "https://khawar-islam.github.io/LoWSP/#unimelb"
+   },
+   "citation": {
+    "@type": "CreativeWork",
+    "name": "Sparks of Weight-Space Programming: LLMs can natively read & write neural network weights",
+    "url": "https://rikiyat.github.io/blog/weight-space-programming/"
+   }
+  },
+  {
+   "@type": "ImageObject",
+   "@id": "https://khawar-islam.github.io/LoWSP/#figure",
+   "contentUrl": "https://khawar-islam.github.io/LoWSP/assets/img/lowsp-localized-weight-space-programming.png",
+   "url": "https://khawar-islam.github.io/LoWSP/assets/img/lowsp-localized-weight-space-programming.png",
+   "width": 1600,
+   "height": 653,
+   "caption": "The LoWSP framework for localized weight-space programming",
+   "creator": {
+    "@id": "https://khawar-islam.github.io/#person"
+   }
+  },
+  {
+   "@type": "CollegeOrUniversity",
+   "@id": "https://khawar-islam.github.io/LoWSP/#unimelb",
+   "name": "The University of Melbourne",
+   "department": {
+    "@type": "Organization",
+    "name": "Computer Vision Research Lab, School of Computing and Information Systems"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Melbourne",
+    "addressCountry": "AU"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#abstract">Skip to content</a>
+
+<header class="hero" id="top">
+  <div class="container hero-container">
+    <h1 class="title">LoWSP: Localized Weight-Space Programming for Mitigating Hallucination in Video Large Language Models</h1>
+    <p class="authors">
+      <span><a href="https://khawar-islam.github.io/" rel="author">Khawar Islam</a></span><span>Aryan Yazdan Parast</span><span>Soyoun Won</span><span><a href="https://scholar.google.com/citations?user=xE_0DiwAAAAJ">Naveed Akhtar</a></span>
+    </p>
+    <p class="affiliation">Computer Vision Research Lab, School of Computing and Information Systems<br>The University of Melbourne, Australia</p>
+    <nav class="link-buttons" aria-label="Page sections">
+      <a class="button" href="https://github.com/khawar-islam/LoWSP">Code</a>
+      <span class="button is-soon">Paper (coming soon)</span>
+      <a class="button" href="#abstract">Abstract</a>
+      <a class="button" href="#method">Method</a>
+      <a class="button" href="#results">Results</a>
+      <a class="button" href="#bibtex">BibTeX</a>
+      <a class="button" href="weight-space-programming/">What is WSP?</a>
+    </nav>
+  </div>
+  <div class="container anim-wide" id="comparison">
+    <div class="anim-stage" id="streamFig" role="img" aria-label="Illustration on the 128 output matrices of Qwen2.5-VL-32B. LoWSP scores every matrix along the hallucination direction, keeps the highest scores and the final layer, and the programmer edits only those. The unlocalized programmer can edit all 128 matrices."></div>
+    <div id="streamBar"></div>
+    <p class="anim-caption" id="streamCaption">Each decoder layer has two matrices that write into the residual stream, which leaves 128 places to edit.</p>
+    <p class="anim-note">Illustration with synthetic scores. Sixteen matrices are kept here so that the selection is easy to see.</p>
+  </div>
+</header>
+
+<main>
+<!-- ============ ABSTRACT ============ -->
+<section class="section" id="abstract">
+  <div class="container content reveal">
+    <h2>Abstract</h2>
+    <p>Weight-space programming (WSP) has recently emerged as an alternative to gradient-based training, in which a reasoning language model reads the weights of a pretrained network and edits them directly. However, existing WSP searches over the entire network, and every candidate edit has to be evaluated through forward passes of the edited model, which makes WSP costly for large models with long inputs. In this paper, we introduce Localized Weight-Space Programming (LoWSP), which localizes the search of WSP to a small set of weight matrices before any forward pass of an edited model is spent.</p>
+    <p>We study LoWSP on hallucination in video multimodal large language models (Video-MLLMs), a critical problem in which every forward pass processes a large number of visual tokens. Specifically, we use principal component analysis (PCA) and a linear probe to detect hallucination from the pre-generation hidden states, and find that hallucination-related information emerges in the middle-to-late decoder layers. The direction recovered by the probe then selects a small set of candidate weight matrices, and an LLM-based programmer edits only these matrices under a budget of at most five forward passes on the development set. In this way, LoWSP mitigates hallucination without relying on gradient-based training, and the weight-edited Video-MLLM requires no PCA, classifier or other module at inference time.</p>
+    <p>Experiments on Qwen3.5-0.8B demonstrate that LoWSP improves the balanced accuracy from 63.6% to 71.2% on VideoHallucer and from 84.5% to 87.2% on VidHalluc by modifying at most four matrices, whereas unlocalized WSP reaches 67.9% and 84.4%. The advantage over unlocalized WSP also holds on SmolVLM2-500M, which builds on a different language model, with 60.9% versus 57.0% on VideoHallucer and 70.6% versus 68.2% on VidHalluc. On five video hallucination benchmarks, the PCA-guided detection improves the mean AUROC over the strongest output-confidence score from 63.6% to 74.4% on LLaVA-1.5-7B and from 60.4% to 77.5% on Qwen2.5-VL-32B with only 160 features.</p>
+  </div>
+</section>
+
+<!-- ============ SHORT ANSWER ============ -->
+<section class="section section-tight" id="what-is-lowsp">
+  <div class="container content reveal">
+    <h2>What is localized weight-space programming?</h2>
+    <p>In <a href="weight-space-programming/">weight-space programming</a>, a reasoning language model reads the weights of another network and edits them directly, without gradient descent. <strong>Localized weight-space programming first decides where to edit.</strong> A probe on the hidden states finds the direction that separates hallucinated from correct answers, every output matrix is scored by how it writes along that direction, and only the matrices with the highest scores are handed to the programmer. The search space is therefore reduced before any forward pass of an edited model is spent.</p>
+  </div>
+</section>
+
+<!-- ============ FRAMEWORK ============ -->
+<section class="section section-tight" id="framework" aria-labelledby="framework-title">
+  <div class="container anim-wide reveal" data-scripts="assets/js/framework-flow.js?v=5">
+    <h2 id="framework-title">The LoWSP framework</h2>
+    <div class="anim-stage" id="flowFig" role="img" aria-label="Overview of the LoWSP framework. The hidden state of the last prompt token is compressed by PCA and classified by a linear probe, which gives a direction d. Every output matrix is scored along d, and only the localized matrices stay editable. An LLM programmer writes candidate edits, which are evaluated on a development set with at most five forward passes. At inference, the weight-edited Video-MLLM answers directly."></div>
+    <div id="flowBar"></div>
+    <noscript><img src="assets/img/lowsp-localized-weight-space-programming.png" width="1600" height="653" alt="LoWSP framework for localized weight-space programming. PCA and a linear probe give a hallucination direction, the contribution analysis keeps a few output matrices, and an LLM programmer edits only those matrices."></noscript>
+    <p class="anim-caption" id="flowCaption">The video and the question pass through the frozen Video-MLLM.</p>
+    <p class="anim-note">Click a stage to jump to it. The check results of the five passes are an illustration.</p>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="section" id="method">
+  <div class="container content reveal">
+    <h2>How LoWSP programs the weights</h2>
+    <h3>1. Discover the hallucination representation</h3>
+    <p>Before the model generates its first answer token, the hidden state of the last prompt token already combines the visual evidence of the video <span class="math"><i>V</i></span> with the semantics of the question <span class="math"><i>Q</i></span>. We write <span class="math"><i>h</i><sub><i>ℓ</i></sub><sup>pre</sup> ∈ ℝ<sup><i>D</i></sup></span> for this pre-generation hidden state after decoder layer <span class="math"><i>ℓ</i></span>, where <span class="math"><i>D</i></span> is the hidden size. It is projected onto the top <span class="math"><i>k</i> = 64</span> principal components of the layer and standardized. A logistic probe on the five most informative layers <span class="math">ℒ*</span> then gives the probability <span class="math"><i>p</i>(<i>x</i>)</span> that the answer to the input <span class="math"><i>x</i> = (<i>V</i>, <i>Q</i>)</span> is hallucinated.</p>
+    <h3>2. Localize the weights</h3>
+    <p>For localization, a separate probe is fitted on one reference layer <span class="math"><i>ℓ</i><sub>ref</sub></span>. It uses only the questions that the model answers with yes, and it separates false affirmations (FA), where the correct answer is no, from true affirmations (TA). Its coefficients are mapped back to the original hidden space, which gives the hallucination-associated direction <span class="math"><i>d</i> = <i>P</i><sup>⊤</sup>(<i>w</i> <span class="op">⊘</span> <i>s</i>)</span>. Here <span class="math"><i>P</i></span> is the PCA matrix, <span class="math"><i>w</i></span> contains the probe coefficients, <span class="math"><i>s</i></span> contains the standard deviations of the principal components, and <span class="op">⊘</span> is the element-wise division.</p>
+    <p>The candidate matrices are the attention output projection <span class="math"><i>W</i><sub>O</sub></span> and the MLP down projection <span class="math"><i>W</i><sub>down</sub></span> of each of the <span class="math"><i>L</i></span> decoder layers. A candidate matrix <span class="math"><i>W</i><sub><i>m</i></sub></span> with input activation <span class="math"><i>c</i><sub><i>m</i></sub></span> writes the vector <span class="math"><i>W</i><sub><i>m</i></sub><i>c</i><sub><i>m</i></sub></span> into the residual stream, and <span class="math"><i>g</i><sub><i>m</i></sub> = <i>d</i><sup>⊤</sup><i>W</i><sub><i>m</i></sub><i>c</i><sub><i>m</i></sub></span> is the part of it that lies along the direction. The matrix is scored by the standardized gap between the two groups, <span class="math"><i>S</i><sub><i>m</i></sub> = |E<sub>FA</sub>[<i>g</i><sub><i>m</i></sub>] − E<sub>TA</sub>[<i>g</i><sub><i>m</i></sub>]| / SD<sub><i>m</i></sub></span>, where E is the mean over a group and <span class="math">SD<sub><i>m</i></sub></span> is the pooled standard deviation of <span class="math"><i>g</i><sub><i>m</i></sub></span>. The top-scored matrices, together with the two output matrices of the final layer, form the localized set <span class="math">ℳ<sub><i>K</i></sub></span> of <span class="math"><i>K</i> = 8</span> matrices that the programmer is allowed to edit.</p>
+    <h3>3. Program the weights and verify the behaviour</h3>
+    <p>A reasoning LLM can inspect every candidate matrix through a tensor-inspection interface, but it can edit only the localized matrices. It writes candidate edits <span class="math">Δ<i>W</i><sup>(<i>t</i>)</sup></span> at the steps <span class="math"><i>t</i> = 1, …, <i>B</i></span>. Each edit is evaluated on a frozen development set within a budget of <span class="math"><i>B</i> = 5</span> forward passes, where one pass evaluates one edit on the whole set. The submitted edit <span class="math">Δ<i>W</i><sup>⋆</sup></span> is accepted only if the false-affirmation rate decreases and the balanced accuracy increases by fixed margins, at least 88% of the correct answers are preserved, and the yes-recall drops by at most 8%. In addition, at most 65% of the predictions may be negative and at most 2% may be invalid. Otherwise, the original weights <span class="math"><i>W</i></span> are retained. At inference, the edited model answers with <span class="math"><i>W</i>′ = <i>W</i> + Δ<i>W</i><sup>⋆</sup></span> alone, without PCA, the probe or the programmer.</p>
+  </div>
+  <div class="container anim-wide reveal" id="space" data-scripts="assets/js/pca.js?v=12">
+    <h3 class="anim-title">From hidden states to the hallucination direction</h3>
+    <div class="anim-stage" id="spaceFig"><canvas role="img" aria-label="Three-dimensional synthetic cloud of hidden states. PCA fits two principal components, the points are projected onto their plane, a logistic probe separates false from true affirmations, and its weights are mapped back to one direction d."></canvas></div>
+    <div id="spaceBar"></div>
+    <p class="anim-caption" id="spaceCaption">Each dot is the hidden state of the last prompt token for one question.</p>
+    <p class="anim-note">Synthetic points. The axes, the probe and the direction are computed from them. Drag the cloud to look around.</p>
+  </div>
+</section>
+
+<!-- ============ KEY FINDING ============ -->
+<section class="section" id="finding">
+  <div class="container content reveal">
+    <h2>Key finding: hallucination emerges in the middle-to-late layers</h2>
+    <p>We fit a linear probe on the pre-generation hidden state of each decoder layer individually and evaluate it on held-out videos of five benchmarks. The probes on the early layers remain weakly predictive, whereas the AUROC increases sharply around the middle of LLaVA-1.5-7B and in the last third of Qwen2.5-VL-32B. For example, on VidHalluc, the mean AUROC of Qwen2.5-VL-32B increases from 65.1% over its first third of layers to 79.4% over its last third, and the best layer is layer 59 of 64. This observation aligns with the view that the visual evidence relevant to the answer is progressively integrated into the last prompt token as the depth increases, and it provides the localization signal that weight-space programming requires.</p>
+    <figure class="fig lw-figure anim-break" id="layerwiseChart" data-scripts="assets/js/layerwise-data.js?v=1 assets/js/layerwise.js?v=10">
+      <div class="lw-panels"></div>
+      <div id="layerBar"></div>
+      <p class="anim-caption" id="layerCaption">A separate probe is fitted on every decoder layer.</p>
+      <noscript>
+        <picture>
+          <source srcset="assets/img/fig_layerwise_v2.webp" type="image/webp">
+          <img src="assets/img/fig_layerwise_v2.png" width="1616" height="849" loading="lazy" alt="Layer-wise hallucination detection AUROC for LLaVA-1.5-7B and Qwen2.5-VL-32B on five benchmarks. AUROC is low in early layers and rises in the middle-to-late layers.">
+        </picture>
+      </noscript>
+      <figcaption><b>Figure 3. Layer-wise hallucination detection performance (AUROC).</b> A linear probe is fitted on the pre-generation hidden state of each decoder layer of LLaVA-1.5-7B and Qwen2.5-VL-32B on five benchmarks. Shaded regions denote the standard deviation over video-grouped folds, and the outlined cells mark the five best layers of each benchmark. Point at a plot to read the values of one layer in both models, and click a benchmark name to hide it. ELV-Halluc remains below 63% in every layer, which suggests that hallucination in long videos is only weakly reflected in a single pre-generation state.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="section" id="results">
+  <div class="container content reveal">
+    <h2>Results</h2>
+    <p>Detection is evaluated on five video hallucination benchmarks, namely VidHalluc, VideoHallucer, EventHallusion, VidHal and ELV-Halluc, which cover action, temporal-order, scene-transition, event and long-video hallucinations. All probes use video-grouped folds, so that no video appears in both the training and the test split.</p>
+
+    <h3 id="table1-title">Comparison with existing hallucination detection methods</h3>
+    <p>PCA-guided detection achieves the highest average AUROC across the five Video-MLLMs (80.02%) and the best result on four of them. It improves over the strongest output-confidence score by 12.86 points on LLaVA-1.5-7B (63.50% to 76.36%) and by 21.08 points on Qwen2.5-VL-32B (60.46% to 81.54%). On VideoChat3-4B, SinkProbe is slightly higher (81.86% versus 80.30%).</p>
+    <figure class="table-fig anim-table" id="table1" aria-labelledby="table1-title">
+      <figcaption class="table-cap"><b>Table 1.</b> AUROC (%, higher is better) averaged across VidHalluc, VideoHallucer, EventHallusion, VidHal and ELV-Halluc. <b>Bold</b> and <u>underline</u> mark the best and second-best result in each column.</figcaption>
+      <div class="table-scroll">
+        <table class="results t1">
+          <caption class="sr-only">Table 1. AUROC (%, higher is better) averaged across VidHalluc, VideoHallucer, EventHallusion, VidHal and ELV-Halluc. Bold and underline mark the best and second-best result in each column.</caption>
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">Venue</th><th scope="col">LLaVA-1.5<br>7B</th><th scope="col">Qwen2.5-VL<br>32B</th><th scope="col">Qwen3.5<br>35B</th><th scope="col">VideoChat3<br>4B</th><th scope="col">WeMM-Video<br>4B</th><th scope="col" class="avg-head">Avg. ↑</th></tr>
+          </thead>
+          <tbody>
+<tr class="" style="--i:0"><th scope="row">MSP</th><td class="venue">ICLR'17</td><td class="num"><span class="v" data-v="63.12">63.12</span></td><td class="num"><span class="v" data-v="58.17">58.17</span></td><td class="num"><span class="v" data-v="74.90">74.90</span></td><td class="num"><span class="v" data-v="71.37">71.37</span></td><td class="num"><span class="v" data-v="71.02">71.02</span></td><td class="avg "><span class="bar" style="--wn:0.506"></span><span class="v" data-v="67.72">67.72</span></td></tr>
+<tr class="" style="--i:1"><th scope="row">Entropy</th><td class="venue">ICLR'21</td><td class="num"><span class="v" data-v="63.50">63.50</span></td><td class="num"><span class="v" data-v="59.86">59.86</span></td><td class="num"><span class="v" data-v="75.07">75.07</span></td><td class="num"><span class="v" data-v="72.62">72.62</span></td><td class="num"><span class="v" data-v="73.14">73.14</span></td><td class="avg "><span class="bar" style="--wn:0.538"></span><span class="v" data-v="68.84">68.84</span></td></tr>
+<tr class="" style="--i:2"><th scope="row">Logit Margin</th><td class="venue">NeurIPS'24</td><td class="num"><span class="v" data-v="62.18">62.18</span></td><td class="num"><span class="v" data-v="60.46">60.46</span></td><td class="num"><span class="v" data-v="75.80">75.80</span></td><td class="num"><span class="v" data-v="72.67">72.67</span></td><td class="num"><span class="v" data-v="71.88">71.88</span></td><td class="avg "><span class="bar" style="--wn:0.531"></span><span class="v" data-v="68.60">68.60</span></td></tr>
+<tr class="" style="--i:3"><th scope="row">HaloScope</th><td class="venue">NeurIPS'24</td><td class="num"><span class="v" data-v="60.82">60.82</span></td><td class="num"><span class="v" data-v="59.30">59.30</span></td><td class="num"><span class="v" data-v="55.73">55.73</span></td><td class="num"><span class="v" data-v="57.51">57.51</span></td><td class="num"><span class="v" data-v="56.15">56.15</span></td><td class="avg "><span class="bar" style="--wn:0.226"></span><span class="v" data-v="57.90">57.90</span></td></tr>
+<tr class="" style="--i:4"><th scope="row">Raw HS Probing</th><td class="venue">ICLR'25</td><td class="num"><span class="v" data-v="73.08">73.08</span></td><td class="num"><span class="v" data-v="74.77">74.77</span></td><td class="num"><span class="v" data-v="78.14">78.14</span></td><td class="num"><span class="v" data-v="78.65">78.65</span></td><td class="num"><span class="v" data-v="79.06">79.06</span></td><td class="avg "><span class="bar" style="--wn:0.764"></span><span class="v" data-v="76.74">76.74</span></td></tr>
+<tr class="" style="--i:5"><th scope="row">TSV</th><td class="venue">ICML'25</td><td class="num"><span class="v" data-v="65.38">65.38</span></td><td class="num"><span class="v" data-v="66.58">66.58</span></td><td class="num"><span class="v" data-v="67.47">67.47</span></td><td class="num"><span class="v" data-v="68.51">68.51</span></td><td class="num"><span class="v" data-v="63.45">63.45</span></td><td class="avg "><span class="bar" style="--wn:0.465"></span><span class="v" data-v="66.28">66.28</span></td></tr>
+<tr class="" style="--i:6"><th scope="row">HALP-QT</th><td class="venue">EACL'26</td><td class="num"><span class="v" data-v="74.65">74.65</span></td><td class="second num"><span class="v" data-v="77.91">77.91</span></td><td class="num"><span class="v" data-v="76.01">76.01</span></td><td class="num"><span class="v" data-v="77.66">77.66</span></td><td class="num"><span class="v" data-v="80.11">80.11</span></td><td class="avg "><span class="bar" style="--wn:0.779"></span><span class="v" data-v="77.27">77.27</span></td></tr>
+<tr class="" style="--i:7"><th scope="row">HARP</th><td class="venue">ICLR'26</td><td class="num"><span class="v" data-v="74.18">74.18</span></td><td class="num"><span class="v" data-v="76.12">76.12</span></td><td class="num"><span class="v" data-v="78.75">78.75</span></td><td class="num"><span class="v" data-v="79.82">79.82</span></td><td class="num"><span class="v" data-v="80.84">80.84</span></td><td class="avg "><span class="bar" style="--wn:0.808"></span><span class="v" data-v="78.27">78.27</span></td></tr>
+<tr class="" style="--i:8"><th scope="row">SinkProbe</th><td class="venue">ICML'26</td><td class="second num"><span class="v" data-v="75.32">75.32</span></td><td class="num"><span class="v" data-v="77.86">77.86</span></td><td class="second num"><span class="v" data-v="79.67">79.67</span></td><td class="best num"><span class="v" data-v="81.86">81.86</span></td><td class="second num"><span class="v" data-v="82.38">82.38</span></td><td class="avg second"><span class="bar" style="--wn:0.841"></span><span class="v" data-v="79.42">79.42</span></td></tr>
+<tr class="ours" style="--i:9"><th scope="row">PCA-64 (Ours)</th><td class="venue">–</td><td class="best num"><span class="v" data-v="76.36">76.36</span></td><td class="best num"><span class="v" data-v="81.54">81.54</span></td><td class="best num"><span class="v" data-v="81.73">81.73</span></td><td class="second num"><span class="v" data-v="80.30">80.30</span></td><td class="best num"><span class="v" data-v="82.82">82.82</span></td><td class="avg best"><span class="bar" style="--wn:0.858"></span><span class="v" data-v="80.02">80.02</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="compare-controls"><button type="button" class="table-replay">Replay</button></div>
+    </figure>
+
+    <h3 id="table2-title">Effect of the PCA dimension</h3>
+    <p>The average AUROC increases consistently from <span class="math"><i>k</i> = 8</span> to <span class="math"><i>k</i> = 64</span> on all three backbones, and <span class="math"><i>k</i> = 64</span> achieves the highest average on every backbone, i.e., 85.82%, 85.81% and 88.55%. Most of this gain comes from EventHallusion, where the AUROC of Qwen3.5-35B increases from 91.34% to 98.44%. In contrast, increasing the dimension to <span class="math"><i>k</i> = 128</span> degrades the average AUROC on all three backbones. This observation aligns with the view that the leading principal components capture the hallucination-related variance, while additional components mainly introduce noise that the linear probe overfits.</p>
+    <figure class="table-fig anim-chart" id="kchart" aria-labelledby="table2-title">
+<svg class="kchart" viewBox="0 0 720 300" role="img" aria-labelledby="kchartTitle kchartDesc">
+<title id="kchartTitle">Average AUROC versus PCA dimension k</title>
+<desc id="kchartDesc">Average AUROC over VidHalluc, VideoHallucer and EventHallusion for Qwen3.5-35B, VideoChat3-4B and WeMM-Video-4B at k = 8, 16, 32, 64 and 128. All three models peak at k = 64.</desc>
+<rect class="kband" x="510.0" y="26" width="52" height="228" rx="6"/>
+<text class="kband-label" x="536.0" y="20">best k = 64</text>
+<line class="grid" x1="56" x2="696" y1="238.3" y2="238.3"/><text class="ytick" x="46" y="242.3">83</text>
+<line class="grid" x1="56" x2="696" y1="206.9" y2="206.9"/><text class="ytick" x="46" y="210.9">84</text>
+<line class="grid" x1="56" x2="696" y1="175.4" y2="175.4"/><text class="ytick" x="46" y="179.4">85</text>
+<line class="grid" x1="56" x2="696" y1="144.0" y2="144.0"/><text class="ytick" x="46" y="148.0">86</text>
+<line class="grid" x1="56" x2="696" y1="112.6" y2="112.6"/><text class="ytick" x="46" y="116.6">87</text>
+<line class="grid" x1="56" x2="696" y1="81.1" y2="81.1"/><text class="ytick" x="46" y="85.1">88</text>
+<line class="grid" x1="56" x2="696" y1="49.7" y2="49.7"/><text class="ytick" x="46" y="53.7">89</text>
+<text class="xtick" x="56.0" y="274">k = 8</text>
+<text class="xtick" x="216.0" y="274">k = 16</text>
+<text class="xtick" x="376.0" y="274">k = 32</text>
+<text class="xtick" x="536.0" y="274">k = 64</text>
+<text class="xtick" x="696.0" y="274">k = 128</text>
+<text class="axis-title" x="376.0" y="294">Number of principal components per layer</text>
+<text class="axis-title" transform="translate(14 144.0) rotate(-90)">Avg. AUROC (%)</text>
+<path class="kline" style="--c:#3273dc;--s:0" d="M56.0 237.7 L216.0 196.8 L376.0 168.5 L536.0 149.7 L696.0 196.8" pathLength="1"/>
+<circle class="kdot" style="--c:#3273dc;--s:0;--j:0" cx="56.0" cy="237.7" r="4"><title>Qwen3.5-35B, k = 8: 83.02%</title></circle>
+<circle class="kdot" style="--c:#3273dc;--s:0;--j:1" cx="216.0" cy="196.8" r="4"><title>Qwen3.5-35B, k = 16: 84.32%</title></circle>
+<circle class="kdot" style="--c:#3273dc;--s:0;--j:2" cx="376.0" cy="168.5" r="4"><title>Qwen3.5-35B, k = 32: 85.22%</title></circle>
+<circle class="kdot peak" style="--c:#3273dc;--s:0;--j:3" cx="536.0" cy="149.7" r="5.5"><title>Qwen3.5-35B, k = 64: 85.82%</title></circle>
+<circle class="kdot" style="--c:#3273dc;--s:0;--j:4" cx="696.0" cy="196.8" r="4"><title>Qwen3.5-35B, k = 128: 84.32%</title></circle>
+<text class="kend" style="--c:#3273dc;--s:0" x="548.0" y="169.7">85.82</text>
+<path class="kline" style="--c:#d08a1e;--s:1" d="M56.0 190.8 L216.0 180.1 L376.0 164.1 L536.0 150.0 L696.0 176.7" pathLength="1"/>
+<circle class="kdot" style="--c:#d08a1e;--s:1;--j:0" cx="56.0" cy="190.8" r="4"><title>VideoChat3-4B, k = 8: 84.51%</title></circle>
+<circle class="kdot" style="--c:#d08a1e;--s:1;--j:1" cx="216.0" cy="180.1" r="4"><title>VideoChat3-4B, k = 16: 84.85%</title></circle>
+<circle class="kdot" style="--c:#d08a1e;--s:1;--j:2" cx="376.0" cy="164.1" r="4"><title>VideoChat3-4B, k = 32: 85.36%</title></circle>
+<circle class="kdot peak" style="--c:#d08a1e;--s:1;--j:3" cx="536.0" cy="150.0" r="5.5"><title>VideoChat3-4B, k = 64: 85.81%</title></circle>
+<circle class="kdot" style="--c:#d08a1e;--s:1;--j:4" cx="696.0" cy="176.7" r="4"><title>VideoChat3-4B, k = 128: 84.96%</title></circle>
+<text class="kend" style="--c:#d08a1e;--s:1" x="548.0" y="140.0">85.81</text>
+<path class="kline" style="--c:#2a9d6f;--s:2" d="M56.0 115.7 L216.0 100.3 L376.0 67.3 L536.0 63.9 L696.0 73.0" pathLength="1"/>
+<circle class="kdot" style="--c:#2a9d6f;--s:2;--j:0" cx="56.0" cy="115.7" r="4"><title>WeMM-Video-4B, k = 8: 86.90%</title></circle>
+<circle class="kdot" style="--c:#2a9d6f;--s:2;--j:1" cx="216.0" cy="100.3" r="4"><title>WeMM-Video-4B, k = 16: 87.39%</title></circle>
+<circle class="kdot" style="--c:#2a9d6f;--s:2;--j:2" cx="376.0" cy="67.3" r="4"><title>WeMM-Video-4B, k = 32: 88.44%</title></circle>
+<circle class="kdot peak" style="--c:#2a9d6f;--s:2;--j:3" cx="536.0" cy="63.9" r="5.5"><title>WeMM-Video-4B, k = 64: 88.55%</title></circle>
+<circle class="kdot" style="--c:#2a9d6f;--s:2;--j:4" cx="696.0" cy="73.0" r="4"><title>WeMM-Video-4B, k = 128: 88.26%</title></circle>
+<text class="kend" style="--c:#2a9d6f;--s:2" x="548.0" y="53.9">88.55</text>
+</svg>
+<div class="klegend"><span><i style="background:#3273dc"></i>Qwen3.5-35B</span><span><i style="background:#d08a1e"></i>VideoChat3-4B</span><span><i style="background:#2a9d6f"></i>WeMM-Video-4B</span></div>
+    </figure>
+    <figure class="table-fig anim-table" id="table2" aria-labelledby="table2-title">
+      <figcaption class="table-cap"><b>Table 2.</b> Ablation study of the PCA dimension <i>k</i> (AUROC %, higher is better). VidH = VidHalluc, VH = VideoHallucer, EH = EventHallusion, and Avg. is the mean over the three benchmarks. <b>Bold</b> marks the best result in each column.</figcaption>
+      <div class="table-scroll">
+        <table class="results t2">
+          <caption class="sr-only">Table 2. Ablation study of the PCA dimension k (AUROC %, higher is better). VidH = VidHalluc, VH = VideoHallucer, EH = EventHallusion, and Avg. is the mean over the three benchmarks. Bold marks the best result in each column.</caption>
+          <thead>
+            <tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="4" class="grp">Qwen3.5-35B</th><th scope="colgroup" colspan="4" class="grp">VideoChat3-4B</th><th scope="colgroup" colspan="4" class="grp">WeMM-Video-4B</th></tr>
+            <tr><th scope="col" class="grp">VidH</th><th scope="col">VH</th><th scope="col">EH</th><th scope="col">Avg.</th><th scope="col" class="grp">VidH</th><th scope="col">VH</th><th scope="col">EH</th><th scope="col">Avg.</th><th scope="col" class="grp">VidH</th><th scope="col">VH</th><th scope="col">EH</th><th scope="col">Avg.</th></tr>
+          </thead>
+          <tbody>
+<tr class="" style="--i:0"><th scope="row">PCA-8</th><td class="grp num"><span class="v" data-v="83.58">83.58</span></td><td class="num"><span class="v" data-v="74.15">74.15</span></td><td class="num"><span class="v" data-v="91.34">91.34</span></td><td class="num"><span class="v" data-v="83.02">83.02</span></td><td class="grp best num"><span class="v" data-v="84.14">84.14</span></td><td class="num"><span class="v" data-v="74.36">74.36</span></td><td class="num"><span class="v" data-v="95.04">95.04</span></td><td class="num"><span class="v" data-v="84.51">84.51</span></td><td class="grp num"><span class="v" data-v="84.95">84.95</span></td><td class="num"><span class="v" data-v="76.60">76.60</span></td><td class="num"><span class="v" data-v="99.14">99.14</span></td><td class="num"><span class="v" data-v="86.90">86.90</span></td></tr>
+<tr class="" style="--i:1"><th scope="row">PCA-16</th><td class="grp num"><span class="v" data-v="83.36">83.36</span></td><td class="num"><span class="v" data-v="74.18">74.18</span></td><td class="num"><span class="v" data-v="95.43">95.43</span></td><td class="num"><span class="v" data-v="84.32">84.32</span></td><td class="grp num"><span class="v" data-v="83.61">83.61</span></td><td class="num"><span class="v" data-v="76.21">76.21</span></td><td class="num"><span class="v" data-v="94.72">94.72</span></td><td class="num"><span class="v" data-v="84.85">84.85</span></td><td class="grp num"><span class="v" data-v="84.81">84.81</span></td><td class="num"><span class="v" data-v="77.72">77.72</span></td><td class="num"><span class="v" data-v="99.64">99.64</span></td><td class="num"><span class="v" data-v="87.39">87.39</span></td></tr>
+<tr class="" style="--i:2"><th scope="row">PCA-32</th><td class="grp num"><span class="v" data-v="83.14">83.14</span></td><td class="num"><span class="v" data-v="74.65">74.65</span></td><td class="num"><span class="v" data-v="97.87">97.87</span></td><td class="num"><span class="v" data-v="85.22">85.22</span></td><td class="grp num"><span class="v" data-v="82.73">82.73</span></td><td class="num"><span class="v" data-v="77.25">77.25</span></td><td class="num"><span class="v" data-v="96.10">96.10</span></td><td class="num"><span class="v" data-v="85.36">85.36</span></td><td class="grp best num"><span class="v" data-v="87.04">87.04</span></td><td class="num"><span class="v" data-v="78.65">78.65</span></td><td class="num"><span class="v" data-v="99.63">99.63</span></td><td class="num"><span class="v" data-v="88.44">88.44</span></td></tr>
+<tr class="ours" style="--i:3"><th scope="row">PCA-64 (Ours)</th><td class="grp best num"><span class="v" data-v="84.14">84.14</span></td><td class="best num"><span class="v" data-v="74.89">74.89</span></td><td class="best num"><span class="v" data-v="98.44">98.44</span></td><td class="best num"><span class="v" data-v="85.82">85.82</span></td><td class="grp num"><span class="v" data-v="83.76">83.76</span></td><td class="num"><span class="v" data-v="77.45">77.45</span></td><td class="best num"><span class="v" data-v="96.22">96.22</span></td><td class="best num"><span class="v" data-v="85.81">85.81</span></td><td class="grp num"><span class="v" data-v="86.58">86.58</span></td><td class="best num"><span class="v" data-v="79.25">79.25</span></td><td class="best num"><span class="v" data-v="99.81">99.81</span></td><td class="best num"><span class="v" data-v="88.55">88.55</span></td></tr>
+<tr class="" style="--i:4"><th scope="row">PCA-128</th><td class="grp num"><span class="v" data-v="80.32">80.32</span></td><td class="num"><span class="v" data-v="74.32">74.32</span></td><td class="num"><span class="v" data-v="98.32">98.32</span></td><td class="num"><span class="v" data-v="84.32">84.32</span></td><td class="grp num"><span class="v" data-v="82.44">82.44</span></td><td class="best num"><span class="v" data-v="77.67">77.67</span></td><td class="num"><span class="v" data-v="94.78">94.78</span></td><td class="num"><span class="v" data-v="84.96">84.96</span></td><td class="grp num"><span class="v" data-v="86.11">86.11</span></td><td class="num"><span class="v" data-v="79.09">79.09</span></td><td class="num"><span class="v" data-v="99.58">99.58</span></td><td class="num"><span class="v" data-v="88.26">88.26</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="compare-controls"><button type="button" class="table-replay">Replay</button></div>
+    </figure>
+
+    <h3>Detection before generation</h3>
+    <p>Moving the probe from the pre-generation token to the generated answer token improves the AUROC by only 2.1 points on LLaVA-1.5-7B and 0.8 points on Qwen2.5-VL-32B, which indicates that hallucination can already be detected before the answer is generated.</p>
+
+    <h3 id="table3-title">Hallucination mitigation</h3>
+    <p>LoWSP improves the balanced accuracy of Qwen3.5-0.8B from 63.6% to 71.2% on VideoHallucer and from 84.5% to 87.2% on VidHalluc, and it exceeds unlocalized weight-space programming on both benchmarks. The same advantage holds on SmolVLM2-500M, which builds on a different language model. The videos of the development set and the test videos are disjoint.</p>
+    <figure class="table-fig anim-table" id="table3" aria-labelledby="table3-title">
+      <figcaption class="table-cap">Balanced accuracy (%, higher is better) on held-out videos, averaged over three programming runs. <b>Bold</b> and <u>underline</u> mark the best and second-best result in each column.</figcaption>
+      <div class="table-scroll">
+        <table class="results t3">
+          <caption class="sr-only">Balanced accuracy (%, higher is better) on held-out videos, averaged over three programming runs. Bold and underline mark the best and second-best result in each column.</caption>
+          <thead>
+            <tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="2" class="grp">Qwen3.5-0.8B</th><th scope="colgroup" colspan="2" class="grp">SmolVLM2-500M</th></tr>
+            <tr><th scope="col" class="grp">VideoHallucer</th><th scope="col">VidHalluc</th><th scope="col" class="grp">VideoHallucer</th><th scope="col">VidHalluc</th></tr>
+          </thead>
+          <tbody>
+<tr class="" style="--i:0"><th scope="row">Original model</th><td class="grp num"><span class="v" data-v="63.6">63.6</span></td><td class="second num"><span class="v" data-v="84.5">84.5</span></td><td class="grp num"><span class="v" data-v="52.7">52.7</span></td><td class="num"><span class="v" data-v="60.0">60.0</span></td></tr>
+<tr class="" style="--i:1"><th scope="row">Unlocalized WSP</th><td class="grp second num"><span class="v" data-v="67.9">67.9</span></td><td class="num"><span class="v" data-v="84.4">84.4</span></td><td class="grp second num"><span class="v" data-v="57.0">57.0</span></td><td class="second num"><span class="v" data-v="68.2">68.2</span></td></tr>
+<tr class="ours" style="--i:2"><th scope="row">LoWSP (Ours)</th><td class="grp best num"><span class="v" data-v="71.2">71.2</span></td><td class="best num"><span class="v" data-v="87.2">87.2</span></td><td class="grp best num"><span class="v" data-v="60.9">60.9</span></td><td class="best num"><span class="v" data-v="70.6">70.6</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="compare-controls"><button type="button" class="table-replay">Replay</button></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ LIMITATIONS ============ -->
+<section class="section" id="limitations">
+  <div class="container content reveal">
+    <h2>Limitations of LoWSP</h2>
+    <p>LoWSP requires access to the weights of the Video-MLLM and a capable reasoning language model, and its outcome depends on the programmer and the evaluation budget. The budget counts only the evaluations on the development set, and the trial edits on calibration questions require additional forward passes. The detection is designed for questions with a pre-generation token, and extending it to open-ended generation remains to be explored. Moreover, the matrix score only accounts for the direct contribution of a matrix to the residual stream, and the hallucination directions of different benchmarks are nearly orthogonal, which limits the zero-shot transfer of a probe across benchmarks. An edit that is programmed with questions from VidHalluc and VideoHallucer can also lower the accuracy on other benchmarks, such as EventHallusion for Qwen3.5-0.8B.</p>
+  </div>
+</section>
+
+<!-- ============ BIBTEX ============ -->
+<section class="section" id="bibtex">
+  <div class="container content reveal">
+    <h2>Cite LoWSP</h2>
+    <div class="bibtex-box">
+      <button class="copy-btn" id="copyBib" type="button">Copy</button>
+<pre id="bibtexCode">@article{islam2027lowsp,
+  title   = {LoWSP: Localized Weight-Space Programming for Mitigating
+             Hallucination in Video Large Language Models},
+  author  = {Khawar Islam and Aryan Yazdan Parast and Soyoun Won and Naveed Akhtar},
+  journal = {Under review},
+  year    = {2027},
+  url     = {https://khawar-islam.github.io/LoWSP/}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RELATED ============ -->
+<section class="section section-tight" id="related">
+  <div class="container content reveal">
+    <h2>Learn more about weight-space programming</h2>
+    <p>Our guide to <a href="weight-space-programming/">weight-space programming</a> explains how the idea started, how it differs from fine-tuning, model editing and activation steering, what it cannot do yet, and which papers to read. The term was introduced by <a href="https://rikiyat.github.io/blog/weight-space-programming/">Takehi et al. at MIT CSAIL</a> in November 2026.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <p><a href="https://khawar-islam.github.io/">Khawar Islam</a>, Aryan Yazdan Parast, Soyoun Won &amp; Naveed Akhtar<br>Computer Vision Research Lab, The University of Melbourne, Australia</p>
+    <p class="foot-small">Page style follows the <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a> project-page design. <a href="#top">Back to top ↑</a></p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js?v=41" defer></script>
+<script src="assets/js/player.js?v=3" defer></script>
+<script src="assets/js/comparison.js?v=11" defer></script>
+<script src="assets/js/tables.js?v=4" defer></script>
+</body>
+</html>
