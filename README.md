@@ -12,7 +12,7 @@
 <p>Computer Vision Research Lab, The University of Melbourne, Australia</p>
 
 ![arXiv](https://img.shields.io/badge/arXiv-coming_soon-b31b1b?logo=arxiv&logoColor=white)
-![Project Page](https://img.shields.io/badge/Project_Page-coming_soon-2563eb)
+[![Project Page](https://img.shields.io/badge/Project_Page-LoWSP-2563eb)](https://khawar-islam.github.io/LoWSP/)
 [![Video](https://img.shields.io/badge/Video-3_min-d9621c)](assets/LoWSP_video.mp4)
 [![Model](https://img.shields.io/badge/Model-Qwen3.5--0.8B-ffd21e?logo=huggingface)](https://huggingface.co/Qwen/Qwen3.5-0.8B)
 [![License](https://img.shields.io/badge/License-Apache_2.0-0b7a5e)](LICENSE)
